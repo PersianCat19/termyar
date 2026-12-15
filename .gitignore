@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+.angular/
+client/.angular/
+
+# Secrets
+.env
+.env.local
+server/.env
+client/.env
+
+# Logs & coverage
+*.log
+coverage/
+
+# OS
+Thumbs.db
+.DS_Store
