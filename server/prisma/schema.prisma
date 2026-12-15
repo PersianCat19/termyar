@@ -7,13 +7,127 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// اسکیمای کامل در فاز ۲ تکمیل می‌شود
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  displayName  String
-  role         String   @default("student")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String          @id @default(cuid())
+  email         String          @unique
+  passwordHash  String
+  displayName   String
+  role          String          @default("student")
+  theme         String          @default("system")
+  digitLocale   String          @default("fa")
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  refreshTokens RefreshToken[]
+  terms         Term[]
+  studySessions StudySession[]
+  notifications Notification[]
+}
+
+model RefreshToken {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  @@index([userId])
+}
+
+model Term {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(false)
+  courses   Course[]
+  @@index([userId])
+}
+
+model Course {
+  id            String         @id @default(cuid())
+  termId        String
+  term          Term           @relation(fields: [termId], references: [id], onDelete: Cascade)
+  name          String
+  color         String         @default("#2F6F5E")
+  unitCount     Int            @default(2)
+  teacherName   String?
+  tasks         Task[]
+  exams         Exam[]
+  studySessions StudySession[]
+  @@index([termId])
+}
+
+model Task {
+  id            String         @id @default(cuid())
+  courseId      String
+  course        Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title         String
+  description   String?
+  type          String         @default("assignment")
+  priority      String         @default("medium")
+  status        String         @default("todo")
+  dueDate       DateTime
+  subtasks      Subtask[]
+  studySessions StudySession[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  @@index([courseId, dueDate])
+}
+
+model Subtask {
+  id     String @id @default(cuid())
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title  String
+  isDone Boolean @default(false)
+  order  Int    @default(0)
+  @@index([taskId])
+}
+
+model Exam {
+  id       String          @id @default(cuid())
+  courseId String
+  course   Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title    String
+  examDate DateTime
+  items    ReadinessItem[]
+  @@index([courseId, examDate])
+}
+
+model ReadinessItem {
+  id     String  @id @default(cuid())
+  examId String
+  exam   Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  topic  String
+  isDone Boolean @default(false)
+  @@index([examId])
+}
+
+model StudySession {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId      String?
+  course        Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  taskId        String?
+  task          Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  plannedStart  DateTime
+  plannedEnd    DateTime
+  actualMinutes Int?
+  status        String   @default("planned")
+  @@index([userId, plannedStart])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  payload   String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  @@index([userId, isRead])
 }
