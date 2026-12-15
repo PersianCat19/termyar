@@ -22,7 +22,10 @@ import { Course, Task, TaskPriority, TaskStatus, taskPriorityLabels, taskStatusL
     @if (showForm()) {
       <section class="card form-card">
         <h2>تکلیف جدید</h2>
-        <form #f="ngForm" (ngSubmit)="create(f)">
+        @if (courses().length === 0) {
+          <p class="muted">هنوز درسی در ترم فعال ندارید. اول از صفحه «درس‌ها» یک ترم بسازید و فعالش کنید، بعد درس اضافه کنید.</p>
+        } @else {
+          <form #f="ngForm" (ngSubmit)="create(f)">
           <div class="form-grid">
             <div class="field">
               <label>درس</label>
@@ -62,7 +65,8 @@ import { Course, Task, TaskPriority, TaskStatus, taskPriorityLabels, taskStatusL
             <p class="error">{{ error() }}</p>
           }
           <button class="btn btn-primary" type="submit" [disabled]="f.invalid || busy()">افزودن</button>
-        </form>
+          </form>
+        }
       </section>
     }
 

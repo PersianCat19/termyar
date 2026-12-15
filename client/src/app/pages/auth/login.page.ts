@@ -49,6 +49,19 @@ import { AuthService } from '../../core/auth.service';
     .auth-card {
       width: min(420px, 100%);
       padding: var(--space-6);
+      position: relative;
+      overflow: hidden;
+      animation: fade-up 500ms ease both;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0; inset-inline: 0;
+        height: 4px;
+        background: linear-gradient(120deg, var(--color-primary), var(--color-accent), var(--color-info), var(--color-primary));
+        background-size: 300% 300%;
+        animation: gradient-shift 6s ease infinite;
+      }
     }
     .auth-title { font-size: var(--font-size-xl); }
     .auth-subtitle { color: var(--text-secondary); font-size: var(--font-size-sm); margin-bottom: var(--space-5); }

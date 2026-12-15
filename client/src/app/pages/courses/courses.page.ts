@@ -27,6 +27,11 @@ import { Course, CourseDetail, Term } from '../../core/api.models';
             </option>
           }
         </select>
+        @if (!selectedTerm()?.isActive) {
+          <button class="btn btn-outline btn-activate" type="button" (click)="activateSelected()">
+            فعال‌سازی این ترم
+          </button>
+        }
       </div>
     }
 
@@ -194,6 +199,16 @@ export class CoursesPage implements OnInit {
     void this.reloadCourses(termId);
   }
 
+  selectedTerm(): Term | null {
+    return this.terms().find((t) => t.id === this.selectedTermId()) ?? null;
+  }
+
+  activateSelected(): void {
+    const termId = this.selectedTermId();
+    if (!termId) return;
+    this.termsService.activate(termId).subscribe(() => void this.reloadTerms());
+  }
+
   reloadCourses(termId: string): void {
     this.loading.set(true);
     this.coursesService.listByTerm(termId).subscribe({
@@ -215,7 +230,12 @@ export class CoursesPage implements OnInit {
         next: ({ term }) => {
           f.resetForm({ title: '', startDate: '', endDate: '' });
           this.showTermForm.set(false);
-          void this.reloadTerms().then(() => this.selectTerm(term.id));
+          // ترم تازه را فعال می‌کنیم تا درس‌ها و تکالیف بلافاصله در دسترس باشند
+          this.termsService.activate(term.id).subscribe({
+            complete: () => {
+              void this.reloadTerms().then(() => this.selectTerm(term.id));
+            },
+          });
         },
         error: (err: { error?: { message?: string } }) => this.termError.set(err.error?.message ?? 'ایجاد ترم ناموفق بود'),
       });
