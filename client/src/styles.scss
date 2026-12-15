@@ -1,1 +1,233 @@
-/* You can add global styles to this file, and also import other style files */
+/* ================================================
+   ترم‌یار — Design System «دفترچه تحصیلی دیجیتال»
+   توکن‌های پایه: رنگ‌های کاغذی گرم، سبز اصلی، کهربایی تأکیدی
+   تم: light / dark از طریق [data-theme] روی <html>
+   ================================================ */
+
+:root,
+[data-theme='light'] {
+  /* سطوح کاغذی */
+  --bg-page: #f7f6f2;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f1efe9;
+  --bg-sidebar: #fbfaf7;
+
+  /* متن */
+  --text-primary: #2b2a26;
+  --text-secondary: #6b685f;
+  --text-faint: #9b988d;
+  --text-on-primary: #ffffff;
+
+  /* برند */
+  --color-primary: #2f6f5e;
+  --color-primary-hover: #275c4e;
+  --color-primary-soft: #e3efe9;
+  --color-accent: #e8a13a;
+  --color-accent-soft: #faeed9;
+
+  /* وضعیت‌ها */
+  --color-danger: #c4453d;
+  --color-danger-soft: #f8e3e1;
+  --color-success: #3e8e5a;
+  --color-success-soft: #e3f2e8;
+  --color-info: #4a7fb5;
+  --color-info-soft: #e4eef8;
+
+  /* خطوط و سایه */
+  --border: #e5e2d9;
+  --border-strong: #d3cfc2;
+  --shadow-sm: 0 1px 3px rgb(43 42 38 / 8%);
+  --shadow-md: 0 4px 14px rgb(43 42 38 / 10%);
+
+  /* شکل و ریتم */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* تایپوگرافی */
+  --font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+
+  /* حرکت */
+  --transition: 160ms ease;
+}
+
+[data-theme='dark'] {
+  --bg-page: #1d1e1b;
+  --bg-surface: #262724;
+  --bg-surface-muted: #2f302c;
+  --bg-sidebar: #212219;
+
+  --text-primary: #ecebe5;
+  --text-secondary: #a5a297;
+  --text-faint: #726f65;
+  --text-on-primary: #ffffff;
+
+  --color-primary: #5c9e8b;
+  --color-primary-hover: #6fb09d;
+  --color-primary-soft: #2b3d37;
+  --color-accent: #eab158;
+  --color-accent-soft: #3d3320;
+
+  --color-danger: #e07a72;
+  --color-danger-soft: #402825;
+  --color-success: #6db98a;
+  --color-success-soft: #28392e;
+  --color-info: #7ca6d4;
+  --color-info-soft: #26303c;
+
+  --border: #3a3b36;
+  --border-strong: #4c4d46;
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 30%);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 40%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+  background: var(--bg-page);
+  line-height: 1.7;
+}
+
+h1, h2, h3, h4 {
+  margin: 0 0 var(--space-3);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* دکمه‌های پایه */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition: background var(--transition), border-color var(--transition);
+
+  &.btn-primary {
+    background: var(--color-primary);
+    color: var(--text-on-primary);
+
+    &:hover { background: var(--color-primary-hover); }
+  }
+
+  &.btn-outline {
+    background: transparent;
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+
+    &:hover { background: var(--color-primary-soft); }
+  }
+
+  &.btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+
+    &:hover { background: var(--bg-surface-muted); }
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* فیلدهای فرم */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+
+  label {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+  }
+
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: var(--font-size-md);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    transition: border-color var(--transition);
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+  }
+}
+
+/* کارت سطحی مشترک */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+/* وضعیت خالی */
+.empty-state {
+  text-align: center;
+  padding: var(--space-6) var(--space-4);
+  color: var(--text-faint);
+}
+
+/* نشانگرهای وضعیت */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+
+  &.badge-primary { background: var(--color-primary-soft); color: var(--color-primary); }
+  &.badge-accent { background: var(--color-accent-soft); color: var(--color-accent); }
+  &.badge-danger { background: var(--color-danger-soft); color: var(--color-danger); }
+  &.badge-success { background: var(--color-success-soft); color: var(--color-success); }
+  &.badge-info { background: var(--color-info-soft); color: var(--color-info); }
+}

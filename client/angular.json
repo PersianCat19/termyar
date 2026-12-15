@@ -30,6 +30,7 @@
               }
             ],
             "styles": [
+              "node_modules/vazirmatn/Vazirmatn-font-face.css",
               "src/styles.scss"
             ]
           },
