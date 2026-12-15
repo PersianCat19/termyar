@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { FormsModule, NgForm } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { CoursesService, TermsService } from '../../core/academic.service';
+import { ToastService } from '../../core/toast.service';
 import { Course, CourseDetail, Term } from '../../core/api.models';
 
 @Component({
@@ -150,6 +151,7 @@ import { Course, CourseDetail, Term } from '../../core/api.models';
 export class CoursesPage implements OnInit {
   private readonly termsService = inject(TermsService);
   private readonly coursesService = inject(CoursesService);
+  private readonly toast = inject(ToastService);
 
   readonly terms = signal<Term[]>([]);
   readonly selectedTermId = signal<string>('');
@@ -206,7 +208,10 @@ export class CoursesPage implements OnInit {
   activateSelected(): void {
     const termId = this.selectedTermId();
     if (!termId) return;
-    this.termsService.activate(termId).subscribe(() => void this.reloadTerms());
+    this.termsService.activate(termId).subscribe({
+      next: () => this.toast.success('ترم فعال شد — حالا می‌توانید تکلیف اضافه کنید'),
+      error: () => this.toast.error('فعال‌سازی ترم ناموفق بود'),
+    });
   }
 
   reloadCourses(termId: string): void {
@@ -256,6 +261,7 @@ export class CoursesPage implements OnInit {
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: () => {
+          this.toast.success('درس اضافه شد');
           f.resetForm({ name: '', teacherName: '', unitCount: 3, color: '#2f6f5e' });
           void this.reloadCourses(termId);
         },

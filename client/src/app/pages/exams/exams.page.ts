@@ -4,6 +4,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ExamsService } from '../../core/planner.service';
 import { CoursesService } from '../../core/academic.service';
+import { ToastService } from '../../core/toast.service';
 import { Course, Exam } from '../../core/api.models';
 
 @Component({
@@ -143,6 +144,7 @@ import { Course, Exam } from '../../core/api.models';
 export class ExamsPage implements OnInit {
   private readonly examsService = inject(ExamsService);
   private readonly coursesService = inject(CoursesService);
+  private readonly toast = inject(ToastService);
 
   readonly exams = signal<Exam[]>([]);
   readonly courses = signal<Course[]>([]);
@@ -178,10 +180,15 @@ export class ExamsPage implements OnInit {
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: () => {
+          this.toast.success('امتحان اضافه شد');
           f.resetForm({ courseId: this.form.courseId, title: '', examDate: '' });
           this.examsService.list().subscribe(({ exams }) => this.exams.set(exams));
         },
-        error: (err: { error?: { message?: string } }) => this.error.set(err.error?.message ?? 'افزودن امتحان ناموفق بود'),
+        error: (err: { error?: { message?: string } }) => {
+          const msg = err.error?.message ?? 'افزودن امتحان ناموفق بود';
+          this.error.set(msg);
+          this.toast.error(msg);
+        },
       });
   }
 

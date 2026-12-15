@@ -29,7 +29,7 @@ export class CoursesService {
   private readonly http = inject(HttpClient);
 
   listActive(): Observable<{ courses: Course[] }> {
-    return this.http.get<{ courses: Course[] }>('/api/courses');
+    return this.http.get<{ courses: Course[] }>('/api/courses/active');
   }
 
   listByTerm(termId: string): Observable<{ courses: Course[] }> {

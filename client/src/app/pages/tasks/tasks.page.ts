@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { DatePipe } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { TasksService } from '../../core/planner.service';
 import { CoursesService } from '../../core/academic.service';
+import { TasksService } from '../../core/planner.service';
+import { ToastService } from '../../core/toast.service';
 import { Course, Task, TaskPriority, TaskStatus, taskPriorityLabels, taskStatusLabels, taskTypeLabels } from '../../core/api.models';
 
 @Component({
@@ -160,6 +161,7 @@ import { Course, Task, TaskPriority, TaskStatus, taskPriorityLabels, taskStatusL
 export class TasksPage implements OnInit {
   private readonly tasksService = inject(TasksService);
   private readonly coursesService = inject(CoursesService);
+  private readonly toast = inject(ToastService);
 
   readonly tasks = signal<Task[]>([]);
   readonly courses = signal<Course[]>([]);
@@ -225,10 +227,15 @@ export class TasksPage implements OnInit {
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: () => {
+          this.toast.success('تکلیف اضافه شد');
           f.resetForm({ courseId: this.form.courseId, type: this.form.type, priority: this.form.priority, title: '', dueDate: '' });
           void this.reload();
         },
-        error: (err: { error?: { message?: string } }) => this.error.set(err.error?.message ?? 'افزودن تکلیف ناموفق بود'),
+        error: (err: { error?: { message?: string } }) => {
+          const msg = err.error?.message ?? 'افزودن تکلیف ناموفق بود';
+          this.error.set(msg);
+          this.toast.error(msg);
+        },
       });
   }
 
@@ -242,7 +249,13 @@ export class TasksPage implements OnInit {
 
   remove(task: Task): void {
     if (!confirm(`تکلیف «${task.title}» حذف شود؟`)) return;
-    this.tasksService.remove(task.id).subscribe(() => void this.reload());
+    this.tasksService.remove(task.id).subscribe({
+      next: () => {
+        this.toast.info('تکلیف حذف شد');
+        void this.reload();
+      },
+      error: () => this.toast.error('حذف تکلیف ناموفق بود'),
+    });
   }
 
   statusLabel(status: TaskStatus): string {

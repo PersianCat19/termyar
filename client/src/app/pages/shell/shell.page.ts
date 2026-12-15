@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthStore } from '../../core/auth.store';
 import { AuthService } from '../../core/auth.service';
+import { ToastsComponent } from '../../core/toasts.component';
 
 interface NavItem {
   path: string;
@@ -12,7 +13,7 @@ interface NavItem {
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastsComponent],
   template: `
     <div class="shell">
       <aside class="sidebar">
@@ -42,6 +43,8 @@ interface NavItem {
       <main class="content">
         <router-outlet />
       </main>
+
+      <app-toasts />
 
       <nav class="bottom-nav" aria-label="ناوبری اصلی">
         @for (item of mobileNavItems; track item.path) {
