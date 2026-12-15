@@ -5,6 +5,13 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { env } from './config/env';
 import authRouter from './modules/auth/auth.router';
+import termsRouter from './modules/terms/terms.router';
+import coursesRouter from './modules/courses/courses.router';
+import tasksRouter from './modules/tasks/tasks.router';
+import examsRouter from './modules/exams/exams.router';
+import studyRouter from './modules/study/study.router';
+import { notificationsRouter } from './modules/notifications/notifications.router';
+import { reportsRouter } from './modules/reports/reports.router';
 import { errorHandler } from './middlewares/error';
 
 const app = express();
@@ -39,6 +46,14 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authLimiter, authRouter);
+
+app.use('/api/terms', termsRouter);
+app.use('/api/courses', coursesRouter);
+app.use('/api/tasks', tasksRouter);
+app.use('/api/exams', examsRouter);
+app.use('/api/study', studyRouter);
+app.use('/api/notifications', notificationsRouter);
+app.use('/api/reports', reportsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ message: 'مسیر یافت نشد' });
